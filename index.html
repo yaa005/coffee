@@ -158,6 +158,7 @@ function send(){
 
 function show(html){app.innerHTML=html;scrollTo(0,0)}
 
+const TOUCH=matchMedia('(pointer:coarse)').matches;
 const goBtn=(label,off='')=>`<button type="button" class="go" id="go" ${off}>${label}</button>`;
 const BACK='<button type="button" class="back" id="back">이전</button>';
 const steps=()=>`<ol class="steps">${['첫 주문','둘째 주문','셋째 주문'].map((t,i)=>`<li class="${i<rec.stage>>1?'past':i===rec.stage>>1?'now':''}"${i===rec.stage>>1?' aria-current="step"':''}>${t}</li>`).join('')}</ol>`;
@@ -181,7 +182,7 @@ function next(sent){rec.stage===6?end(sent):rec.stage%2?ask((rec.stage-1)/2):rea
 
 function intro(){
   if(!SHEET_URL&&!TEST){show('<section class="card"><h1>아직 준비 중이에요</h1><p>곧 다시 열게요.</p></section>');return}
-  show(`<section class="card">
+  show(`<section class="card">${TOUCH?'':'<p class="box"><em>휴대폰으로 하는 걸 권장드립니다.</em><br>휴대폰 화면에 맞춰 만들었어요.<br>받은 링크를 휴대폰에서 눌러 주세요.</p>'}
     <h1>안녕하세요!<br>커피 주문을 <em>세 번</em>만<br>해 봐 주세요</h1>
     <p>카페의 주문 기계(키오스크)를<br>휴대폰에 옮겨 놓았어요.<br><em>3~4분</em>이면 끝나요.</p>
     <ul class="box left">
@@ -202,7 +203,7 @@ function intro(){
   wire(({age,sex})=>{
     /* '이전'으로 돌아와 나이대나 성별을 고친 사람은 같은 번호와 같은 화면을 그대로 쓴다 */
     if(rec)Object.assign(rec,{age,sex});
-    else rec={id:[...random(12)].map(x=>x.toString(16).padStart(2,'0')).join(''),ver:TEST||(random(1)[0]%2?'A':'B'),test:!!TEST,age,sex,device:matchMedia('(pointer:coarse)').matches?'터치':'마우스',stage:0,at:0,reload:0,m:[]};
+    else rec={id:[...random(12)].map(x=>x.toString(16).padStart(2,'0')).join(''),ver:TEST||(random(1)[0]%2?'A':'B'),test:!!TEST,age,sex,device:TOUCH?'터치':'마우스',stage:0,at:0,reload:0,m:[]};
     keep();send();ready();
   },rec?{age:rec.age,sex:rec.sex}:{});
 }
