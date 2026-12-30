@@ -32,11 +32,11 @@ svg{display:block}
 .left li::before{content:"";position:absolute;left:4px;top:.65em;width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .left li+li{margin-top:8px}
 .small{font-size:16px;line-height:1.6;color:var(--soft)}
-.ticket b{display:block;font-size:24px;line-height:1.4}
-.ticket span{display:inline-block;margin:10px 4px 0;padding:5px 14px;border-radius:999px;background:var(--on);font-weight:700}
 .warn{padding:14px 12px;border:2px solid #b3261e;border-radius:16px;background:#fdecea}
 .warn b,#scr .stop{color:#b3261e;font-weight:800}
 .warn b{display:block;font-size:22px;line-height:1.4;margin-bottom:6px}
+.tip{padding:12px 8px;border:3px solid var(--accent);border-radius:16px;background:var(--on);font-size:18px;font-weight:700;line-height:1.5}
+.tip b{display:block;margin-bottom:2px;color:var(--accent);font-size:24px;font-weight:800;line-height:1.4}
 .done{width:64px;margin:0 auto -8px}
 .picks{display:grid;gap:10px}
 .picks.three{grid-template-columns:repeat(3,1fr)}
@@ -52,9 +52,20 @@ textarea{display:block;width:100%;min-height:110px;margin-top:12px;padding:12px;
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;font-size:16px;line-height:1.4;color:var(--soft)}
 .steps li{padding-top:8px;border-top:6px solid var(--grid)}
 .steps .past{border-color:var(--mid)}.steps .now{border-color:var(--accent);color:var(--accent);font-weight:800}
-.mission{padding:10px 12px;text-align:center;font-size:18px;line-height:1.4}
-.mission b{display:block;font-weight:800}
-.quit{align-self:center;min-height:46px;padding:0 16px;border:0;background:none;color:var(--soft);font-size:16px;text-decoration:underline;text-underline-offset:4px}
+.mission{flex:none;margin-bottom:6px;padding:8px 12px 10px;border-radius:0 0 20px 20px;background:var(--accent);color:#fff;text-align:center;font-size:19px;line-height:28px}
+.mission small{display:block;font-size:16px;line-height:22px}
+.mission b{display:block;font-size:24px;font-weight:800;line-height:32px}
+.mission em{display:inline-block;margin-top:4px;padding:0 16px;border-radius:999px;background:#fff}
+@media (min-height:700px){.mission{margin-bottom:10px;padding:14px 12px 16px}.mission b{margin:2px 0 4px;font-size:26px;line-height:36px}.mission em{font-size:20px;line-height:32px}}
+/* 시작 전 안내의 주문서: 커피와 옵션을 나눠 보여 준다 */
+.slip{padding:16px;border-radius:20px;background:#fff;box-shadow:0 1px 6px #3b21161f}
+.slip small{display:block;margin-bottom:10px;font-size:17px;color:var(--soft)}
+.slip div{display:flex;align-items:center;justify-content:center;gap:16px;text-align:left}
+.slip .pic{height:68px;margin:0}
+.slip b{font-size:25px;font-weight:800;line-height:1.35}
+.slip ul{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;list-style:none}
+.slip li{padding:9px 4px;border-radius:12px;background:var(--on);font-size:19px;font-weight:800;line-height:1.4}
+.quit{align-self:center;min-height:42px;padding:0 16px;border:0;background:none;color:var(--soft);font-size:16px;text-decoration:underline;text-underline-offset:4px}
 .load{height:12px;border-radius:999px;background:var(--grid);overflow:hidden}
 .load i{display:block;width:40%;height:100%;border-radius:999px;background:var(--accent);animation:load 1.4s ease-in-out infinite}
 @keyframes load{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
@@ -118,9 +129,10 @@ const MISSIONS=[
 MISSIONS.push(MISSIONS[1]); /* 3번은 2번과 같은 커피를 번호로 불러온다 */
 /* 번호를 넣으면 나오는 예시 목록: [메뉴, 온도, 바꾼 옵션, 주문 횟수] */
 const TOP5=[[0,'ICE',{size:'L',shot:'샷추가'},9],[0,'ICE',{},6],[2,'HOT',{shot:'샷추가'},4],[4,'ICE',{size:'L'},2],[0,'HOT',{taste:'연하게'},1]];
-/* 아래 글자를 바꾸면 구글시트_코드.txt의 AGES, SEXES, USES, WHYS, HABITS도 똑같이 바꾼다 */
+/* 아래 글자를 바꾸면 구글시트_코드.txt의 AGES, SEXES, FAMS, USES, WHYS, HABITS도 똑같이 바꾼다 */
 const AGES=['10대','20대','30대','40대','50대','60대 이상'];
 const SEXES=['여성','남성'];
+const FAMS=['직원(대면주문)','키오스크'];
 const USES=['네, 쓸 것 같아요','잘 모르겠어요','아니요, 안 쓸 것 같아요'];
 const WHYS=['빨리 주문할 수 있어서','옵션을 다시 고르지 않아도 돼서','번호 누르기가 번거로워서','개인정보가 걱정돼서','매번 다른 메뉴를 마셔서','다른 이유가 있어서'];
 const HABITS=['거의 안 바꿔요','가끔 바꿔요','자주 바꿔요'];
@@ -129,7 +141,7 @@ const EASES=['아주 쉬웠어요','쉬운 편이었어요','보통이었어요'
 
 const app=document.getElementById('app');
 const TEST=['A','B'].includes(new URLSearchParams(location.search).get('test'))?new URLSearchParams(location.search).get('test'):'';
-const KEY='kioskOrderTest3';
+const KEY='kioskOrderTest4';
 const won=n=>n.toLocaleString('ko-KR')+'원',fee=c=>c?`<small>${c>0?'+':'-'}${won(Math.abs(c))}</small>`:'';
 const extra=sel=>STEPS.reduce((a,s)=>a+(s.o.find(o=>o[0]===sel[s.k])?.[1]||0),0);
 const added=sel=>STEPS.filter(s=>s.k!=='size'&&s.k!=='cup'&&sel[s.k]!==DEF[s.k]).map(s=>s.k==='syrup'?sel.syrup+' 시럽':sel[s.k]);
@@ -146,6 +158,7 @@ function send(){
   return sending=sending.then(async()=>{
     if(!SHEET_URL)return false;
     for(let i=0;i<3;i++){
+      if(rec.stage===6&&stage<6)return false; /* 마지막 기록에 다 들어 있으므로 밀린 옛 기록은 건너뛴다 */
       try{
         const r=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body,signal:AbortSignal.timeout?.(15000)});
         if((await r.json()).ok){rec.sent=stage;keep();return true}
@@ -156,13 +169,17 @@ function send(){
   });
 }
 
-function show(html){app.innerHTML=html;scrollTo(0,0)}
+let shown=0;
+function show(html){app.innerHTML=html;scrollTo(0,0);shown=performance.now()}
+/* 버튼을 연달아 두 번 눌러도 다음 화면의 버튼까지 눌리지 않게 한다 */
+document.addEventListener('click',e=>{if(e.isTrusted&&performance.now()-shown<500)e.stopPropagation()},true);
 
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 const goBtn=(label,off='')=>`<button type="button" class="go" id="go" ${off}>${label}</button>`;
 const BACK='<button type="button" class="back" id="back">이전</button>';
 const steps=()=>`<ol class="steps">${['첫 주문','둘째 주문','셋째 주문'].map((t,i)=>`<li class="${i<rec.stage>>1?'past':i===rec.stage>>1?'now':''}"${i===rec.stage>>1?' aria-current="step"':''}>${t}</li>`).join('')}</ol>`;
-const ticket=m=>`<div class="box ticket"><b>${m.name}</b>${m.opts.map(o=>`<span>${o}</span>`).join('')}</div>`;
+const slip=(m,label)=>`<div class="slip">${label?'<small>이 커피를 주문해 주세요</small>':''}<div>${pic(MENU_A[1])}<b>${m.name.replace(' 한 잔','<br>한 잔')}</b></div><ul>${m.opts.map(o=>`<li>${o}</li>`).join('')}</ul></div>`;
+const TIP='<p class="tip"><b>주문하려는 메뉴를<br>외우지 않으셔도 돼요!</b>주문하는 동안 맨 위에 계속 보여요.</p>';
 const CHECK='<svg class="done" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#b4530c"/><path d="M14 25l7 7 13-15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const picks=(q,label,list,cls='')=>`<fieldset class="picks ${cls}"><legend>${label}</legend>${list.map(v=>`<button type="button" aria-pressed="false" data-q="${q}" data-v="${v}">${v}</button>`).join('')}</fieldset>`;
 /* 질문을 모두 골라야 #go가 켜진다. got에 답이 있으면 골라 둔 채로 보여 준다 */
@@ -192,32 +209,32 @@ function intro(){
     </ul>
     ${picks('age','나이대를 골라 주세요',AGES,'three')}
     ${picks('sex','성별을 골라 주세요',SEXES,'two')}
+    ${picks('fam','카페에서 주로<br>어떻게 주문하세요?',FAMS,'two')}
     <ul class="left small">
-      <li>주문에 걸린 시간, 누른 버튼, 주문한 내용, 나이대, 성별, 질문에 답한 내용, 휴대폰인지 컴퓨터인지를 기록해요.</li>
+      <li>주문에 걸린 시간, 누른 버튼과 누른 때, 주문한 내용, 나이대, 성별, 질문에 답한 내용, 휴대폰인지 컴퓨터인지를 기록해요.</li>
       <li>기록은 주문 화면을 연구하는 개인 프로젝트와 그 결과 발표에만 써요.</li>
       <li>만 14세부터 참여할 수 있어요.</li>
       <li>언제든 창을 닫고 그만두셔도 돼요. 그때까지의 기록은 남아요.</li>
     </ul>
     ${goBtn('동의하고 시작하기','disabled')}
   </section>`);
-  wire(({age,sex})=>{
+  wire(({age,sex,fam})=>{
     /* '이전'으로 돌아와 나이대나 성별을 고친 사람은 같은 번호와 같은 화면을 그대로 쓴다 */
-    if(rec)Object.assign(rec,{age,sex});
-    else rec={id:[...random(12)].map(x=>x.toString(16).padStart(2,'0')).join(''),ver:TEST||(random(1)[0]%2?'A':'B'),test:!!TEST,age,sex,device:TOUCH?'터치':'마우스',stage:0,at:0,reload:0,m:[]};
+    if(rec)Object.assign(rec,{age,sex,fam});
+    else rec={id:[...random(12)].map(x=>x.toString(16).padStart(2,'0')).join(''),ver:TEST||(random(1)[0]%2?'A':'B'),test:!!TEST,age,sex,fam,device:TOUCH?'터치':'마우스',stage:0,at:0,reload:0,m:[]};
     keep();send();ready();
-  },rec?{age:rec.age,sex:rec.sex}:{});
+  },rec?{age:rec.age,sex:rec.sex,fam:rec.fam}:{});
 }
 
 function ready(){
   const i=rec.stage/2,m=MISSIONS[i];
-  show(`<section class="card">${steps()}${i===2
-    ?`<h1>이번에는<br><em>휴대폰 번호</em>로<br>주문해 볼게요</h1>
+  show(`<section class="card">${steps()}${i?'':TIP}${i===2
+    ?`<h1>이번에는 <em>휴대폰 번호</em>로<br>주문해 볼게요</h1>
       <p class="warn"><b>실제 휴대폰 번호는<br>넣지 마세요!</b>아무 숫자나 8개 누르시면 돼요.<br>누른 숫자는 기록하지 않아요.</p>
-      <p>이 카페에 자주 온다고 상상해 주세요.<br>번호를 누르면 자주 마신<br><b>음료 5가지</b>가 나와요.</p>
-      <p>그중에서 <b>이 커피</b>를 골라 주세요.</p>${ticket(m)}`
-    :`<h1>${i?'이번에는<br>':''}이 커피를<br>주문해 주세요</h1>${ticket(m)}
+      <p><b>단골이라고 상상해 주세요.</b><br>번호를 누르면 <b>음료 5가지</b>가 나와요.<br>그중에서 <em>이 커피</em>를 골라 주세요.</p>${slip(m)}`
+    :`<h1>${i?'이번에는<br><em>사이즈와 샷</em>이 달라요!':'첫 번째 주문이에요'}</h1>${slip(m,true)}
       <p><em>'장바구니 담기'</em>를 누르면<br>주문이 끝나요.</p>
-      <p class="soft">주문할 내용은 화면 맨 위에<br>계속 보여요.</p>`}
+`}
     ${goBtn('주문 시작')}${BACK}</section>`);
   document.getElementById('go').onclick=()=>order(i);
   document.getElementById('back').onclick=()=>i?ask(i-1):intro();
@@ -227,7 +244,7 @@ function order(i){
   const m=MISSIONS[i];
   rec.at=i+1;keep();send(); /* 화면을 본 뒤 창을 닫은 사람을 알아보려고 시작할 때도 남긴다 */
   S={i,a:i<2&&rec.ver==='A',view:i===2?'phone':'menu',step:0,item:0,temp:null,sel:{},open:false,phone:'',path:[],away:0,t0:performance.now()};
-  show(`<p class="mission"><b>${m.name}</b><em>${m.opts.join(', ')}</em></p><div id="scr"></div><button type="button" class="quit" id="quit">어려우면 넘어가기</button>`);
+  show(`<p class="mission"><small>이 커피를 주문해 주세요</small><b>${m.name}</b><em>${m.opts.join(', ')}</em></p><div id="scr"></div><button type="button" class="quit" id="quit">어려우면 넘어가기</button>`);
   document.getElementById('scr').onclick=e=>{const b=e.target.closest('button:enabled');if(b)act(b.dataset.a)};
   document.getElementById('quit').onclick=()=>{if(confirm('이 주문을 그만하고 넘어갈까요?'))finish(false)};
   render();
@@ -300,7 +317,7 @@ function view(){
     :MENU_B.map((m,i)=>btn('item:'+i,`${pic(m)}${m[0]}<small>${won(Math.min(m[1].ICE,m[1].HOT))}${m[1].ICE===m[1].HOT?'':'부터'}</small>`)).join('')}</div></div>`;
   if(a){
     const s=STEPS[S.step],m=MENU_A[S.item];
-    return `${bar(S.step+1+' / 6')}<div class="bd"><h2>원하시는 ${s.need?'기본항목':'선택항목'}을 선택하세요</h2><p>*선택한 항목을 다시 누르면 취소됩니다</p>${item(m,won(m[1]+extra(S.sel)))}<p class="grp">${s.t}</p>${opts(s)}</div><div class="ft">${btn('prev',S.step?'이전':'취소','dark')}${btn('next',S.step===5?'장바구니 담기':'다음','main',!!s.need&&!S.sel[s.k])}</div>`;
+    return `${bar(S.step+1+' / 6')}<div class="bd"><h2>원하시는 ${s.need?'기본항목':'선택항목'}을 선택하세요</h2><p>*선택한 항목을 다시 누르면 취소됩니다</p>${item(m,won(m[1]+extra(S.sel)))}<p class="grp">${s.t}</p>${opts(s)}</div><div class="ft">${btn('prev',S.step?'이전':'취소','dark')}${btn('next',S.step===5?'장바구니 담기':'다음','main',(s.need||s.k==='cup')&&!S.sel[s.k])}</div>`;
   }
   const m=MENU_B[S.item],p=m[1];
   return `${bar('옵션 선택')}<div class="bd"><h2>온도만 골라 주세요</h2>${item(m,S.temp?won(p[S.temp]+extra(S.sel)):won(Math.min(p.ICE,p.HOT)+extra(S.sel))+(p.ICE===p.HOT?'':'부터'))}<div class="g2">${['ICE','HOT'].map(t=>pickBtn('temp:'+t,`${t}<small>${won(p[t])}</small>`,S.temp===t)).join('')}</div><p class="grp">담기는 것</p><p>${S.sel.size} 사이즈, ${S.sel.cup}, ${added(S.sel).join(', ')||'추가 없음'}</p>${btn('more',S.open?'옵션 접기':'옵션 바꾸기<small>사이즈, 맛, 컵, 샷, 시럽, 기타</small>','wide')}${S.open?STEPS.map(s=>`<p class="grp">${s.t}</p>${opts(s)}`).join(''):''}</div><div class="ft">${btn('menu','취소','dark')}${btn('add','장바구니 담기','main',!S.temp)}</div>`;
@@ -314,8 +331,9 @@ function render(){
 }
 function act(a){
   const [k,x,y]=a.split(':'),A=S.a;
-  /* 누른 숫자는 남기지 않고 '숫자'라고만 적는다 */
-  S.path.push(k==='item'?(A?MENU_A:MENU_B)[x][0]:k==='opt'?STEPS.find(s=>s.k===x).t+' '+y:k==='temp'?x:k==='mine'?`내 메뉴 ${+x+1}번`:{prev:S.step?'이전':'취소',next:'다음',menu:'취소',close:'X',more:'옵션 바꾸기',add:'담기',key:'숫자',del:'지우기',ok:'확인',phone:'번호 다시 누르기'}[k]);
+  /* 누른 숫자는 남기지 않고 '숫자'라고만 적는다. 괄호 안은 주문을 시작하고 몇 초 뒤에 눌렀는지 */
+  const at=((performance.now()-S.t0)/1000).toFixed(1);
+  S.path.push((k==='item'?(A?MENU_A:MENU_B)[x][0]:k==='opt'?STEPS.find(s=>s.k===x).t+' '+y:k==='temp'?x:k==='mine'?`내 메뉴 ${+x+1}번`:{prev:S.step?'이전':'취소',next:'다음',menu:'취소',close:'X',more:'옵션 바꾸기',add:'담기',key:'숫자',del:'지우기',ok:'확인',phone:'번호 다시 누르기'}[k])+`(${at})`);
   if(k==='item'){S.item=+x;S.step=0;S.temp=null;S.open=false;S.sel=A?{cup:'일회용컵'}:{...DEF};S.view='opt'}
   else if(k==='opt'){if(A&&S.sel[x]===y)delete S.sel[x];else S.sel[x]=y} /* 매장 화면처럼 다시 누르면 취소된다 */
   else if(k==='temp')S.temp=x;
