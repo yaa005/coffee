@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>카페 주문 체험</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light;--accent:#b4530c;--ink:#3b2116;--soft:#6b564b;--pale:#f8f3ee;--grid:#eae0d9;--mid:#d3bbab;--on:#fbeadd;--font:"Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--pale);color:var(--ink);font:400 19px/1.65 var(--font);word-break:keep-all;overflow-wrap:break-word}
+h1,h2,p,ul,ol,fieldset{margin:0;padding:0;border:0}
+h1,h2{font-weight:800;text-wrap:balance}
+h1{font-size:28px;line-height:1.4;letter-spacing:-.02em}
+em{font-style:normal;font-weight:800;color:var(--accent)}
+button{font-family:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation}
+svg{display:block}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{max-width:460px;height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column}
+
+/* 안내와 설문: 짧은 글은 가운데, 여러 줄로 읽는 글은 왼쪽 맞춤 */
+.card{flex:1;overflow:auto;padding:36px 22px 32px;display:flex;flex-direction:column;gap:20px;text-align:center}
+.card>*{flex:none}
+.card p{text-wrap:balance}
+.soft{color:var(--soft);font-size:17px}
+.box{padding:18px 20px;border-radius:16px;background:#fff}
+.left{text-align:left}
+.left li{list-style:none;padding-left:24px;position:relative}
+.left li::before{content:"";position:absolute;left:4px;top:.65em;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.left li+li{margin-top:8px}
+.small{font-size:16px;line-height:1.6;color:var(--soft)}
+.ticket b{display:block;font-size:24px;line-height:1.4}
+.ticket span{display:inline-block;margin:10px 4px 0;padding:5px 14px;border-radius:999px;background:var(--on);font-weight:700}
+.warn{padding:14px 12px;border:2px solid #b3261e;border-radius:16px;background:#fdecea}
+.warn b,#scr .stop{color:#b3261e;font-weight:800}
+.warn b{display:block;font-size:22px;line-height:1.4;margin-bottom:6px}
+.done{width:64px;margin:0 auto -8px}
+.picks{display:grid;gap:10px}
+.picks.three{grid-template-columns:repeat(3,1fr)}
+.picks legend{width:100%;margin-bottom:14px;font-size:21px;font-weight:800;line-height:1.5;text-wrap:balance}
+.picks button{min-height:58px;padding:8px;border:2px solid var(--mid);border-radius:14px;background:#fff;font-size:19px;font-weight:700;line-height:1.35}
+.picks.two{grid-template-columns:repeat(2,1fr)}
+.picks.three button{padding:8px 2px;font-size:18px}
+.picks button[aria-pressed=true]{border-color:var(--accent);background:var(--on);box-shadow:inset 0 0 0 1px var(--accent)}
+textarea{display:block;width:100%;min-height:110px;margin-top:12px;padding:12px;border:2px solid var(--mid);border-radius:14px;color:var(--ink);font:inherit;font-size:18px}
+.go{width:100%;min-height:64px;border:0;border-radius:16px;background:var(--accent);color:#fff;font-size:21px;font-weight:800}
+.go:disabled{background:var(--grid);color:var(--soft);cursor:default}
+.back{align-self:center;min-height:52px;padding:0 24px;border:2px solid var(--mid);border-radius:14px;background:none;font-size:18px;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;font-size:16px;line-height:1.4;color:var(--soft)}
+.steps li{padding-top:8px;border-top:6px solid var(--grid)}
+.steps .past{border-color:var(--mid)}.steps .now{border-color:var(--accent);color:var(--accent);font-weight:800}
+.mission{padding:10px 12px;text-align:center;font-size:18px;line-height:1.4}
+.mission b{display:block;font-weight:800}
+.quit{align-self:center;min-height:46px;padding:0 16px;border:0;background:none;color:var(--soft);font-size:16px;text-decoration:underline;text-underline-offset:4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#fff;font-size:13px;text-align:left}
+
+/* 키오스크: 글자, 색, 그림, 버튼 크기는 A와 B가 이 규칙을 똑같이 쓴다 */
+#scr{flex:1;min-height:0;margin:0 6px;display:flex;flex-direction:column;overflow:hidden;border:6px solid var(--ink);border-radius:18px;background:#fff;text-align:center}
+#scr .bar{position:relative;flex:none;line-height:48px;background:var(--ink);color:#fff;font-size:18px;font-weight:700;letter-spacing:.1em}
+#scr .bd{flex:1;overflow:auto;padding:14px 12px}
+#scr h2{font-size:22px;line-height:1.35;letter-spacing:-.02em}
+#scr p{font-size:16px;line-height:1.5;color:var(--soft)}
+#scr button{border:2px solid var(--grid);border-radius:12px;background:#fff;font-size:17px;font-weight:700;line-height:1.3;min-height:60px;padding:8px 4px}
+#scr button small{display:block;margin-top:2px;font-size:16px;font-weight:400;color:var(--soft)}
+#scr .bar button{position:absolute;top:0;right:0;width:56px;min-height:48px;padding:0;border:0;background:none;color:#fff;font-size:24px;line-height:48px;letter-spacing:0}
+#scr .bar :focus-visible{outline-color:#fff;outline-offset:-4px}
+#scr button.on{border-color:var(--accent);background:var(--on)}
+#scr .ft{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;border-top:1px solid var(--grid)}
+#scr .ft button{font-size:19px}
+#scr .dark{background:var(--ink);border-color:var(--ink);color:#fff}
+#scr .main{background:var(--accent);border-color:var(--accent);color:#fff}
+#scr .main:disabled{background:var(--grid);border-color:var(--grid);color:var(--soft);cursor:default}
+.g2,.g3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.g3{grid-template-columns:repeat(3,1fr)}
+.pic{display:flex;justify-content:center;gap:3px;height:46px;margin-bottom:4px}.pic svg{height:100%}
+.item{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;padding:10px;border-radius:12px;background:var(--pale);text-align:left;font-size:18px;font-weight:700;line-height:1.4}
+.item .pic{margin:0}
+#scr .wide{width:100%;margin-top:14px}
+#scr .grp{margin-top:14px;font-size:18px;font-weight:800;color:var(--ink)}
+#scr .grp+.g2,#scr .grp+.g3{margin-top:6px}
+#scr .digits{margin-top:12px;font-size:27px;font-weight:800;color:var(--ink);letter-spacing:.05em}
+.top5{list-style:none;margin-top:12px;display:grid;gap:8px}#scr .top5 button{width:100%}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* 구글 시트 웹 앱 주소(https://script.google.com/macros/s/.../exec)를 따옴표 안에 넣는다 */
+const SHEET_URL='https://script.google.com/macros/s/AKfycbxmkhDX0ILq27kJY7nyHdUHji31TWEF_dI2nxzqcPfZSlBanQ1KBL5KK5qabgGsX72J/exec';
+
+/* A = 지금 화면(옵션 6장), B = 개선안(온도만 묻기). 사람마다 둘 중 하나가 무작위로 정해진다.
+   1번 주문(기본)과 2번 주문(옵션 추가)은 정해진 그 화면으로 하고,
+   3번 주문은 모두 번호로 내 메뉴를 불러온 뒤 설문에 답한다.
+   A의 순서, 문구, 선택지, 가격은 매머드커피 매장 화면 사진(2026년 11월)을 따른다.
+   A와 B의 차이는 '옵션을 묻는 방식' 하나여야 한다. 글자, 그림, 색, 메뉴를 한쪽만 바꾸지 않는다. */
+const NO='선택안함';
+/* o: [기록할 값, 더 내는 돈, 화면에 보이는 글자(값과 다를 때)] */
+const STEPS=[
+  {k:'size',t:'사이즈',need:1,o:[['S',-400],['M',0],['L',1400]]},
+  {k:'taste',t:'맛선택',need:1,o:[[NO,0],['연하게',0],['시럽추가',0]]},
+  {k:'cup',t:'컵 선택 옵션',o:[['일회용컵',0],['개인 텀블러',0]]},
+  {k:'shot',t:'샷추가 에스프레소',need:1,o:[[NO,0],['샷추가',500,'샷추가 (에스프레소)']]},
+  {k:'syrup',t:'시럽추가',need:1,o:[[NO,0],['바닐라',400,'바닐라시럽 추가'],['아몬드',400,'아몬드시럽 추가'],['카라멜',400,'카라멜시럽 추가']]},
+  {k:'etc',t:'기타 선택 추가옵션',o:[[NO,0],['시나몬',100,'시나몬 추가'],['휘핑',400,'휘핑 추가'],['우유',400,'우유 추가']]}];
+const DEF={size:'M',taste:NO,cup:'일회용컵',shot:NO,syrup:NO,etc:NO};
+/* 마지막 값은 컵 그림에 쓰는 음료 색 */
+const MENU_A=[['(HOT)아메리카노',1600,'#5a2f1a'],['(ICE)아메리카노',1800,'#5a2f1a'],['꿀 커피',2300,'#8a5226'],['카페 라떼',2900,'#c49a6c'],['꿀 라떼',3300,'#d3a75c'],['바닐라 라떼',3300,'#dcc09a']];
+const MENU_B=[['아메리카노',{ICE:1800,HOT:1600},'#5a2f1a'],['꿀 커피',{ICE:2300,HOT:2300},'#8a5226'],['카페 라떼',{ICE:2900,HOT:2900},'#c49a6c'],['꿀 라떼',{ICE:3300,HOT:3300},'#d3a75c'],['바닐라 라떼',{ICE:3300,HOT:3300},'#dcc09a']];
+/* A의 '선택안함'이나 B의 '추가 없음'과 똑같은 말은 한쪽에 힌트가 되므로 쓰지 않는다 */
+const MISSIONS=[
+  {name:'아이스 아메리카노 한 잔',opts:['사이즈 M','더 넣는 것 없음'],want:{size:'M',taste:NO,shot:NO,syrup:NO,etc:NO}},
+  {name:'아이스 아메리카노 한 잔',opts:['사이즈 L','샷 추가'],want:{size:'L',taste:NO,shot:'샷추가',syrup:NO,etc:NO}}];
+MISSIONS.push(MISSIONS[1]); /* 3번은 2번과 같은 커피를 번호로 불러온다 */
+/* 번호를 넣으면 나오는 예시 목록: [메뉴, 온도, 바꾼 옵션, 주문 횟수] */
+const TOP5=[[0,'ICE',{size:'L',shot:'샷추가'},9],[0,'ICE',{},6],[2,'HOT',{shot:'샷추가'},4],[4,'ICE',{size:'L'},2],[0,'HOT',{taste:'연하게'},1]];
+/* 아래 글자를 바꾸면 구글시트_코드.txt의 AGES, SEXES, USES, WHYS, HABITS도 똑같이 바꾼다 */
+const AGES=['10대','20대','30대','40대','50대','60대 이상'];
+const SEXES=['여성','남성'];
+const USES=['네, 쓸 것 같아요','잘 모르겠어요','아니요, 안 쓸 것 같아요'];
+const WHYS=['빨리 주문할 수 있어서','옵션을 다시 고르지 않아도 돼서','번호 누르기가 번거로워서','개인정보가 걱정돼서','매번 다른 메뉴를 마셔서','다른 이유가 있어서'];
+const HABITS=['거의 안 바꿔요','가끔 바꿔요','자주 바꿔요'];
+/* 시트에는 위에서부터 5, 4, 3, 2, 1점으로 남는다 */
+const EASES=['아주 쉬웠어요','쉬운 편이었어요','보통이었어요','어려운 편이었어요','아주 어려웠어요'];
+
+const app=document.getElementById('app');
+const TEST=['A','B'].includes(new URLSearchParams(location.search).get('test'))?new URLSearchParams(location.search).get('test'):'';
+const KEY='kioskOrderTest3';
+const won=n=>n.toLocaleString('ko-KR')+'원',fee=c=>c?`<small>${c>0?'+':'-'}${won(Math.abs(c))}</small>`:'';
+const extra=sel=>STEPS.reduce((a,s)=>a+(s.o.find(o=>o[0]===sel[s.k])?.[1]||0),0);
+const added=sel=>STEPS.filter(s=>s.k!=='size'&&s.k!=='cup'&&sel[s.k]!==DEF[s.k]).map(s=>s.k==='syrup'?sel.syrup+' 시럽':sel[s.k]);
+
+let rec=null,S=null;
+if(!TEST)try{rec=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const keep=()=>{if(!TEST)try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(e){}};
+const random=n=>crypto.getRandomValues(new Uint8Array(n));
+
+/* 같은 id의 줄을 덮어쓰므로 여러 번 보내도 한 줄이다 */
+let sending=Promise.resolve(true);
+function send(){
+  const body=JSON.stringify(rec),stage=rec.stage;
+  return sending=sending.then(async()=>{
+    if(!SHEET_URL)return false;
+    for(let i=0;i<3;i++){
+      try{
+        const r=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body,signal:AbortSignal.timeout?.(15000)});
+        if((await r.json()).ok){rec.sent=stage;keep();return true}
+      }catch(e){}
+      await new Promise(r=>setTimeout(r,1000*(i+1)));
+    }
+    return false;
+  });
+}
+
+function show(html){app.innerHTML=html;scrollTo(0,0)}
+
+const goBtn=(label,off='')=>`<button type="button" class="go" id="go" ${off}>${label}</button>`;
+const BACK='<button type="button" class="back" id="back">이전</button>';
+const steps=()=>`<ol class="steps">${['첫 주문','둘째 주문','셋째 주문'].map((t,i)=>`<li class="${i<rec.stage>>1?'past':i===rec.stage>>1?'now':''}"${i===rec.stage>>1?' aria-current="step"':''}>${t}</li>`).join('')}</ol>`;
+const ticket=m=>`<div class="box ticket"><b>${m.name}</b>${m.opts.map(o=>`<span>${o}</span>`).join('')}</div>`;
+const CHECK='<svg class="done" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#b4530c"/><path d="M14 25l7 7 13-15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const picks=(q,label,list,cls='')=>`<fieldset class="picks ${cls}"><legend>${label}</legend>${list.map(v=>`<button type="button" aria-pressed="false" data-q="${q}" data-v="${v}">${v}</button>`).join('')}</fieldset>`;
+/* 질문을 모두 골라야 #go가 켜진다. got에 답이 있으면 골라 둔 채로 보여 준다 */
+function wire(done,got={}){
+  const all=[...app.querySelectorAll('[data-q]')],need=new Set(all.map(b=>b.dataset.q)).size,go=document.getElementById('go');
+  const paint=()=>{
+    all.forEach(x=>x.setAttribute('aria-pressed',got[x.dataset.q]===x.dataset.v));
+    go.disabled=new Set(all.filter(x=>x.dataset.q in got).map(x=>x.dataset.q)).size<need;
+  };
+  all.forEach(b=>b.onclick=()=>{got[b.dataset.q]=b.dataset.v;paint();if(!go.disabled)go.scrollIntoView({block:'nearest'})});
+  paint();
+  go.onclick=()=>done(got);
+}
+
+/* 단계: 0 시작, 1 첫 주문 끝, 2 첫 설문 끝, 3 둘째 주문 끝, 4 둘째 설문 끝, 5 셋째 주문 끝, 6 모두 끝 */
+function next(sent){rec.stage===6?end(sent):rec.stage%2?ask((rec.stage-1)/2):ready()}
+
+function intro(){
+  if(!SHEET_URL&&!TEST){show('<section class="card"><h1>아직 준비 중이에요</h1><p>곧 다시 열게요.</p></section>');return}
+  show(`<section class="card">
+    <h1>안녕하세요!<br>커피 주문을 <em>세 번</em>만<br>해 봐 주세요</h1>
+    <p>카페의 주문 기계(키오스크)를<br>휴대폰에 옮겨 놓았어요.<br><em>3~4분</em>이면 끝나요.</p>
+    <ul class="box left">
+      <li><b>틀려도 괜찮아요.</b></li>
+      <li><b>돈은 나가지 않아요.</b></li>
+      <li><b>이름과 연락처는 묻지 않아요.</b></li>
+    </ul>
+    ${picks('age','나이대를 골라 주세요',AGES,'three')}
+    ${picks('sex','성별을 골라 주세요',SEXES,'two')}
+    <ul class="left small">
+      <li>주문에 걸린 시간, 누른 버튼, 주문한 내용, 나이대, 성별, 질문에 답한 내용, 휴대폰인지 컴퓨터인지를 기록해요.</li>
+      <li>기록은 주문 화면을 연구하는 개인 프로젝트와 그 결과 발표에만 써요.</li>
+      <li>만 14세부터 참여할 수 있어요.</li>
+      <li>언제든 창을 닫고 그만두셔도 돼요. 그때까지의 기록은 남아요.</li>
+    </ul>
+    ${goBtn('동의하고 시작하기','disabled')}
+  </section>`);
+  wire(({age,sex})=>{
+    /* '이전'으로 돌아와 나이대나 성별을 고친 사람은 같은 번호와 같은 화면을 그대로 쓴다 */
+    if(rec)Object.assign(rec,{age,sex});
+    else rec={id:[...random(12)].map(x=>x.toString(16).padStart(2,'0')).join(''),ver:TEST||(random(1)[0]%2?'A':'B'),test:!!TEST,age,sex,device:matchMedia('(pointer:coarse)').matches?'터치':'마우스',stage:0,at:0,reload:0,m:[]};
+    keep();send();ready();
+  },rec?{age:rec.age,sex:rec.sex}:{});
+}
+
+function ready(){
+  const i=rec.stage/2,m=MISSIONS[i];
+  show(`<section class="card">${steps()}${i===2
+    ?`<h1>이번에는<br><em>휴대폰 번호</em>로<br>주문해 볼게요</h1>
+      <p class="warn"><b>실제 휴대폰 번호는<br>넣지 마세요!</b>아무 숫자나 8개 누르시면 돼요.<br>누른 숫자는 기록하지 않아요.</p>
+      <p>이 카페에 자주 온다고 상상해 주세요.<br>번호를 누르면 자주 마신<br><b>음료 5가지</b>가 나와요.</p>
+      <p>그중에서 <b>이 커피</b>를 골라 주세요.</p>${ticket(m)}`
+    :`<h1>${i?'이번에는<br>':''}이 커피를<br>주문해 주세요</h1>${ticket(m)}
+      <p><em>'장바구니 담기'</em>를 누르면<br>주문이 끝나요.</p>
+      <p class="soft">주문할 내용은 화면 맨 위에<br>계속 보여요.</p>`}
+    ${goBtn('주문 시작')}${BACK}</section>`);
+  document.getElementById('go').onclick=()=>order(i);
+  document.getElementById('back').onclick=()=>i?ask(i-1):intro();
+}
+
+function order(i){
+  const m=MISSIONS[i];
+  rec.at=i+1;keep();send(); /* 화면을 본 뒤 창을 닫은 사람을 알아보려고 시작할 때도 남긴다 */
+  S={i,a:i<2&&rec.ver==='A',view:i===2?'phone':'menu',step:0,item:0,temp:null,sel:{},open:false,phone:'',path:[],away:0,t0:performance.now()};
+  show(`<p class="mission"><b>${m.name}</b><em>${m.opts.join(', ')}</em></p><div id="scr"></div><button type="button" class="quit" id="quit">어려우면 넘어가기</button>`);
+  document.getElementById('scr').onclick=e=>{const b=e.target.closest('button:enabled');if(b)act(b.dataset.a)};
+  document.getElementById('quit').onclick=()=>{if(confirm('이 주문을 그만하고 넘어갈까요?'))finish(false)};
+  render();
+}
+
+function finish(added){
+  const sec=Math.round((performance.now()-S.t0)/100)/10,{want}=MISSIONS[S.i];
+  const name=S.a?MENU_A[S.item][0]:`(${S.temp})${MENU_B[S.item][0]}`,sel={...DEF,...S.sel};
+  const right=name==='(ICE)아메리카노'&&Object.keys(want).every(k=>sel[k]===want[k]);
+  rec.m[S.i]={sec,taps:S.path.length,result:!added?'포기':right?'맞음':'다름',order:added?[name,...STEPS.map(s=>sel[s.k])].join(', '):'',away:S.away,path:S.path.slice(0,80).join(' > ')};
+  rec.stage=2*S.i+1;S=null;keep();next(send());
+}
+
+/* 한 화면에 질문을 하나씩 묻는다. 끝낸 주문은 다시 하면 시간이 달라지므로 첫 질문에는 '이전'이 없다 */
+function ask(i){
+  rec.stage=2*i+1; /* 다음 주문 안내에서 '이전'으로 돌아온 경우 */
+  const quit=rec.m[i].result==='포기',last3=i===2,nth=['첫 번째','두 번째','세 번째'][i],got=rec.m[i].ease?{ease:EASES[5-rec.m[i].ease]}:{};
+  const about='<p>매장에서 <em>내 휴대폰 번호</em>를 넣으면<br>내가 가장 많이 주문한<br><em>음료 5가지</em>가 나온다고<br>생각해 주세요.</p>';
+  const pages=[`${quit?`<h1>괜찮아요!<br>${nth} 주문은 넘어갈게요</h1>`:`${CHECK}<h1>${nth} 주문이<br>끝났어요!</h1>`}${picks('ease','방금 주문은 어떠셨나요?',EASES)}`];
+  if(last3)pages.push(
+    `${about}${picks('use','이 기능이 있다면<br>쓰시겠어요?',USES)}`,
+    picks('why','그렇게 고른 가장 큰 이유는<br>무엇인가요?',WHYS),
+    `<label for="say"><b>휴대폰 번호를 넣으면<br>자주 주문한 <em>음료 5가지</em>가<br>나오는 기능에 대해<br><em>어떻게 생각하시나요?</em></b></label>
+     <div><p>좋은 점이나 걱정되는 점을<br>편하게 적어 주세요.</p><textarea id="say" maxlength="300" aria-describedby="sayNote"></textarea></div>
+     <p class="soft" id="sayNote">안 적고 넘어가셔도 돼요.<br>이름과 번호는 적지 말아 주세요.</p>`,
+    picks('habit','평소 커피를 주문할 때<br>사이즈나 샷 같은 <em>옵션</em>을<br>바꾸시나요?',HABITS));
+  (function page(n){
+    const last=n===pages.length-1;
+    show(`<section class="card">${steps()}${last3?`<p class="soft">질문 ${n+1} / ${pages.length}</p>`:''}${pages[n]}${goBtn(!last?'다음':['두 번째 주문으로','세 번째 주문으로','마치기'][i])}${n?BACK:''}</section>`);
+    const say=document.getElementById('say');
+    if(say)say.value=got.say||'';
+    if(n)document.getElementById('back').onclick=()=>{if(say)got.say=say.value;page(n-1)};
+    wire(()=>{
+      if(say)got.say=say.value;
+      if(!last){page(n+1);return}
+      rec.m[i].ease=5-EASES.indexOf(got.ease);
+      if(last3)Object.assign(rec,{use:got.use,why:got.why,say:(got.say||'').trim(),habit:got.habit});
+      rec.stage=2*i+2;keep();next(send());
+    },got);
+  })(0);
+}
+
+async function end(sent){
+  show('<section class="card"><h1>참여해 주셔서<br>고맙습니다!</h1><p id="state" role="status">기록을 보내고 있어요.<br><b>잠시만 창을 열어 두세요.</b></p><div id="more"></div></section>');
+  const ok=await sent,state=document.getElementById('state'),more=document.getElementById('more');
+  if(ok){
+    app.firstChild.insertAdjacentHTML('afterbegin',CHECK);
+    state.innerHTML='기록을 잘 받았어요.<br><em>이제 창을 닫으셔도 돼요.</em>';
+    more.innerHTML='<p class="box small">첫 번째와 두 번째 주문은 사람마다 다른 화면을 보여 주고 비교하는 실험이었어요. 아직 해 보지 않은 분께는 이 내용을 말하지 말아 주세요.</p>';
+  }else{
+    state.innerHTML=SHEET_URL?'기록을 보내지 못했어요.<br>인터넷 연결을 확인하고<br><b>아래 버튼을 눌러 주세요.</b>':'구글 시트가 아직 연결되지 않아 보내지 않았습니다.';
+    more.innerHTML='<button type="button" class="go">다시 보내기</button>';
+    more.firstChild.onclick=()=>end(send());
+  }
+  if(TEST){const p=document.createElement('pre');p.textContent=JSON.stringify(rec,null,1);app.firstChild.append(p)}
+}
+
+const HOT='<svg viewBox="0 0 28 40" aria-hidden="true"><path d="M4 9h20l-2.5 28h-15z" fill="#fff" stroke="#3b2116" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.3 18h17.4l-1 11H6.3z" fill="COLOR"/><rect x="2.5" y="4" width="23" height="5.5" rx="2" fill="#3b2116"/></svg>';
+const ICE='<svg viewBox="0 0 28 40" aria-hidden="true"><path d="M17 11L20 1" stroke="#b4530c" stroke-width="2.5" stroke-linecap="round"/><path d="M5 14h18l-2.2 23H7.2z" fill="COLOR"/><path d="M4 9h20l-2.5 28h-15z" fill="none" stroke="#3b2116" stroke-width="1.5" stroke-linejoin="round"/><rect x="8" y="16" width="5" height="5" rx="1" fill="#fff" opacity=".6"/><rect x="14.500" y="19" width="5" height="5" rx="1" fill="#fff" opacity=".6"/></svg>';
+/* 메뉴 이름에 (HOT)이나 (ICE)가 있으면 한 잔, 없으면 두 잔을 그린다 */
+const pic=([n,,color])=>`<span class="pic">${((n.includes('ICE')?'':HOT)+(n.includes('HOT')?'':ICE)).replaceAll('COLOR',color)}</span>`;
+const btn=(a,label,cls='',dis=false)=>`<button type="button" data-a="${a}" class="${cls}"${dis?' disabled':''}>${label}</button>`;
+const pickBtn=(a,label,on)=>`<button type="button" data-a="${a}" class="${on?'on':''}" aria-pressed="${on}">${label}</button>`;
+const opts=s=>`<div class="${s.o.length===2?'g2':'g3'}">${s.o.map(([n,c,label])=>pickBtn(`opt:${s.k}:${n}`,(label||n)+fee(c),S.sel[s.k]===n)).join('')}</div>`;
+/* 매장 화면처럼 오른쪽 위 X를 누르면 고르던 것을 버리고 메뉴로 돌아간다 */
+const bar=t=>`<div class="bar">${t}<button type="button" data-a="close" aria-label="닫고 메뉴로 돌아가기">✕</button></div>`;
+const item=(m,price)=>`<div class="item">${pic(m)}<span>${m[0]}<br>${price}</span></div>`;
+function view(){
+  const {a}=S;
+  if(S.view==='phone'){
+    const d=S.phone;
+    return `<div class="bd"><h2>아무 숫자나 8개 눌러 주세요</h2><p><span class="stop">실제 휴대폰 번호는 넣지 마세요!</span><br>다 누르면 자주 마신 음료 5가지가 나와요.</p><p class="digits">010 ${'●'.repeat(Math.min(d.length,4)).padEnd(4,'_')} ${d.slice(4).padEnd(4,'_')}</p><div class="g3">${[1,2,3,4,5,6,7,8,9].map(n=>btn('key:'+n,n)).join('')}${btn('del','지우기')}${btn('key:0',0)}${btn('ok','확인','main',d.length<8)}</div></div>`;
+  }
+  if(S.view==='top5')return `<div class="bd"><h2>자주 마신 음료예요</h2><p>누르면 바로 담겨요.</p><ol class="top5">${TOP5.map(([i,t,sel,c],k)=>{const f={...DEF,...sel};return `<li>${btn('mine:'+k,`${t} ${MENU_B[i][0]} ${won(MENU_B[i][1][t]+extra(f))}<small>${[f.size==='M'?'':f.size+' 사이즈',...added(f)].filter(Boolean).join(', ')||'추가 없음'} (${c}번 주문)</small>`)}</li>`}).join('')}</ol>${btn('phone','번호 다시 누르기','wide')}</div>`;
+  if(S.view==='menu')return `<div class="bd"><h2>커피</h2><div class="g2">${a
+    ?MENU_A.map((m,i)=>btn('item:'+i,`${pic(m)}${m[0]}<small>${won(m[1])}</small>`)).join('')
+    :MENU_B.map((m,i)=>btn('item:'+i,`${pic(m)}${m[0]}<small>${won(Math.min(m[1].ICE,m[1].HOT))}${m[1].ICE===m[1].HOT?'':'부터'}</small>`)).join('')}</div></div>`;
+  if(a){
+    const s=STEPS[S.step],m=MENU_A[S.item];
+    return `${bar(S.step+1+' / 6')}<div class="bd"><h2>원하시는 ${s.need?'기본항목':'선택항목'}을 선택하세요</h2><p>*선택한 항목을 다시 누르면 취소됩니다</p>${item(m,won(m[1]+extra(S.sel)))}<p class="grp">${s.t}</p>${opts(s)}</div><div class="ft">${btn('prev',S.step?'이전':'취소','dark')}${btn('next',S.step===5?'장바구니 담기':'다음','main',!!s.need&&!S.sel[s.k])}</div>`;
+  }
+  const m=MENU_B[S.item],p=m[1];
+  return `${bar('옵션 선택')}<div class="bd"><h2>온도만 골라 주세요</h2>${item(m,S.temp?won(p[S.temp]+extra(S.sel)):won(Math.min(p.ICE,p.HOT)+extra(S.sel))+(p.ICE===p.HOT?'':'부터'))}<div class="g2">${['ICE','HOT'].map(t=>pickBtn('temp:'+t,`${t}<small>${won(p[t])}</small>`,S.temp===t)).join('')}</div><p class="grp">담기는 것</p><p>${S.sel.size} 사이즈, ${S.sel.cup}, ${added(S.sel).join(', ')||'추가 없음'}</p>${btn('more',S.open?'옵션 접기':'옵션 바꾸기<small>사이즈, 맛, 컵, 샷, 시럽, 기타</small>','wide')}${S.open?STEPS.map(s=>`<p class="grp">${s.t}</p>${opts(s)}`).join(''):''}</div><div class="ft">${btn('menu','취소','dark')}${btn('add','장바구니 담기','main',!S.temp)}</div>`;
+}
+function render(){
+  const scr=document.getElementById('scr'),el=document.activeElement,key=scr.contains(el)?el.dataset.a:null;
+  const same=scr.dataset.v===S.view+S.step,top=scr.querySelector('.bd')?.scrollTop||0;
+  scr.innerHTML=view();scr.dataset.v=S.view+S.step;
+  if(same)scr.querySelector('.bd').scrollTop=top;
+  if(key)([...scr.querySelectorAll('button:enabled')].find(x=>x.dataset.a===key)||scr.querySelector('button:enabled'))?.focus({preventScroll:true});
+}
+function act(a){
+  const [k,x,y]=a.split(':'),A=S.a;
+  /* 누른 숫자는 남기지 않고 '숫자'라고만 적는다 */
+  S.path.push(k==='item'?(A?MENU_A:MENU_B)[x][0]:k==='opt'?STEPS.find(s=>s.k===x).t+' '+y:k==='temp'?x:k==='mine'?`내 메뉴 ${+x+1}번`:{prev:S.step?'이전':'취소',next:'다음',menu:'취소',close:'X',more:'옵션 바꾸기',add:'담기',key:'숫자',del:'지우기',ok:'확인',phone:'번호 다시 누르기'}[k]);
+  if(k==='item'){S.item=+x;S.step=0;S.temp=null;S.open=false;S.sel=A?{cup:'일회용컵'}:{...DEF};S.view='opt'}
+  else if(k==='opt'){if(A&&S.sel[x]===y)delete S.sel[x];else S.sel[x]=y} /* 매장 화면처럼 다시 누르면 취소된다 */
+  else if(k==='temp')S.temp=x;
+  else if(k==='more')S.open=!S.open;
+  else if(k==='menu'||k==='close')S.view='menu';
+  else if(k==='prev'){if(S.step)S.step--;else S.view='menu'}
+  else if(k==='next'&&S.step<5)S.step++;
+  else if(k==='key'){if(S.phone.length<8)S.phone+=x}
+  else if(k==='del')S.phone=S.phone.slice(0,-1);
+  else if(k==='ok')S.view='top5';
+  else if(k==='phone'){S.phone='';S.view='phone'}
+  else{if(k==='mine')[S.item,S.temp,S.sel]=TOP5[x];finish(true);return}
+  render();
+}
+
+/* 주문 중에 다른 앱으로 나갔는지 센다 (시간 비교에서 뺄지 정할 때 쓴다) */
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)S.away++});
+
+/* 휴대폰의 뒤로 가기도 화면의 '이전'처럼 움직인다. 돌아갈 화면이 없으면 원래대로 창을 나간다 */
+document.addEventListener('click',()=>{if(!history.state)history.pushState(1,'')});
+addEventListener('popstate',()=>{
+  const b=app.querySelector('#back,[data-a=prev],[data-a=menu],[data-a=phone]');
+  if(b)b.click();else if(!history.state)history.back();
+});
+
+if(!rec)intro();
+else if(rec.stage===6)end(rec.sent===6?Promise.resolve(true):send());
+else{rec.reload++;keep();next()}
+</script>
+</body>
+</html>
