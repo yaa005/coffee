@@ -55,7 +55,10 @@ textarea{display:block;width:100%;min-height:110px;margin-top:12px;padding:12px;
 .mission{padding:10px 12px;text-align:center;font-size:18px;line-height:1.4}
 .mission b{display:block;font-weight:800}
 .quit{align-self:center;min-height:46px;padding:0 16px;border:0;background:none;color:var(--soft);font-size:16px;text-decoration:underline;text-underline-offset:4px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#fff;font-size:13px;text-align:left}
+.load{height:12px;border-radius:999px;background:var(--grid);overflow:hidden}
+.load i{display:block;width:40%;height:100%;border-radius:999px;background:var(--accent);animation:load 1.4s ease-in-out infinite}
+@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.load i{width:100%;animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}}
 
 /* 키오스크: 글자, 색, 그림, 버튼 크기는 A와 B가 이 규칙을 똑같이 쓴다 */
 #scr{flex:1;min-height:0;margin:0 6px;display:flex;flex-direction:column;overflow:hidden;border:6px solid var(--ink);border-radius:18px;background:#fff;text-align:center}
@@ -267,18 +270,11 @@ function ask(i){
 }
 
 async function end(sent){
-  show('<section class="card"><h1>참여해 주셔서<br>고맙습니다!</h1><p id="state" role="status">기록을 보내고 있어요.<br><b>잠시만 창을 열어 두세요.</b></p><div id="more"></div></section>');
-  const ok=await sent,state=document.getElementById('state'),more=document.getElementById('more');
-  if(ok){
-    app.firstChild.insertAdjacentHTML('afterbegin',CHECK);
-    state.innerHTML='기록을 잘 받았어요.<br><em>이제 창을 닫으셔도 돼요.</em>';
-    more.innerHTML='<p class="box small">첫 번째와 두 번째 주문은 사람마다 다른 화면을 보여 주고 비교하는 실험이었어요. 아직 해 보지 않은 분께는 이 내용을 말하지 말아 주세요.</p>';
-  }else{
-    state.innerHTML=SHEET_URL?'기록을 보내지 못했어요.<br>인터넷 연결을 확인하고<br><b>아래 버튼을 눌러 주세요.</b>':'구글 시트가 아직 연결되지 않아 보내지 않았습니다.';
-    more.innerHTML='<button type="button" class="go">다시 보내기</button>';
-    more.firstChild.onclick=()=>end(send());
-  }
-  if(TEST){const p=document.createElement('pre');p.textContent=JSON.stringify(rec,null,1);app.firstChild.append(p)}
+  show('<section class="card" role="status"><h1>기록을<br>보내고 있어요</h1><div class="load" aria-hidden="true"><i></i></div><p>거의 다 됐어요.<br><b>잠시만 창을 열어 두세요.</b></p></section>');
+  const ok=await sent,card=app.firstChild;
+  if(ok){card.innerHTML=CHECK+'<h1>참여해 주셔서<br>고맙습니다!</h1><p>기록을 잘 받았어요.<br><em>이제 창을 닫으셔도 돼요.</em></p>';return}
+  card.innerHTML='<h1>기록을 아직<br>보내지 못했어요</h1><p>인터넷 연결을 확인하고<br><b>아래 버튼을 눌러 주세요.</b></p><button type="button" class="go">다시 보내기</button>';
+  card.lastChild.onclick=()=>end(send());
 }
 
 const HOT='<svg viewBox="0 0 28 40" aria-hidden="true"><path d="M4 9h20l-2.5 28h-15z" fill="#fff" stroke="#3b2116" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.3 18h17.4l-1 11H6.3z" fill="COLOR"/><rect x="2.5" y="4" width="23" height="5.5" rx="2" fill="#3b2116"/></svg>';
