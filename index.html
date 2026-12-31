@@ -54,7 +54,7 @@ textarea{display:block;width:100%;min-height:110px;margin-top:12px;padding:12px;
 .steps .past{border-color:var(--mid)}.steps .now{border-color:var(--accent);color:var(--accent);font-weight:800}
 .mission{flex:none;margin-bottom:6px;padding:8px 12px 10px;border-radius:0 0 20px 20px;background:var(--accent);color:#fff;text-align:center;font-size:19px;line-height:28px}
 .mission small{display:block;font-size:16px;line-height:22px}
-.mission b{display:block;font-size:24px;font-weight:800;line-height:32px}
+.mission b{display:block;margin-inline:-8px!important;letter-spacing:-.03em;font-size:24px;font-weight:800;line-height:32px}
 .mission em{display:inline-block;margin-top:4px;padding:0 16px;border-radius:999px;background:#fff}
 @media (min-height:700px){.mission{margin-bottom:10px;padding:14px 12px 16px}.mission b{margin:2px 0 4px;font-size:26px;line-height:36px}.mission em{font-size:20px;line-height:32px}}
 /* 시작 전 안내의 주문서: 커피와 옵션을 나눠 보여 준다 */
@@ -95,7 +95,7 @@ textarea{display:block;width:100%;min-height:110px;margin-top:12px;padding:12px;
 #scr .grp{margin-top:14px;font-size:18px;font-weight:800;color:var(--ink)}
 #scr .grp+.g2,#scr .grp+.g3{margin-top:6px}
 #scr .digits{margin-top:12px;font-size:27px;font-weight:800;color:var(--ink);letter-spacing:.05em}
-.top5{list-style:none;margin-top:12px;display:grid;gap:8px}#scr .top5 button{width:100%}
+.top5{list-style:none;margin-top:12px;display:grid;gap:8px}#scr .top5 button{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;text-align:left;white-space:nowrap}.top5 .pic{flex:none;margin:0}
 </style>
 </head>
 <body>
@@ -311,7 +311,7 @@ function view(){
     const d=S.phone;
     return `<div class="bd"><h2>아무 숫자나 8개 눌러 주세요</h2><p><span class="stop">실제 휴대폰 번호는 넣지 마세요!</span><br>다 누르면 자주 마신 음료 5가지가 나와요.</p><p class="digits">010 ${'●'.repeat(Math.min(d.length,4)).padEnd(4,'_')} ${d.slice(4).padEnd(4,'_')}</p><div class="g3">${[1,2,3,4,5,6,7,8,9].map(n=>btn('key:'+n,n)).join('')}${btn('del','지우기')}${btn('key:0',0)}${btn('ok','확인','main',d.length<8)}</div></div>`;
   }
-  if(S.view==='top5')return `<div class="bd"><h2>자주 마신 음료예요</h2><p>누르면 바로 담겨요.</p><ol class="top5">${TOP5.map(([i,t,sel,c],k)=>{const f={...DEF,...sel};return `<li>${btn('mine:'+k,`${t} ${MENU_B[i][0]} ${won(MENU_B[i][1][t]+extra(f))}<small>${[f.size==='M'?'':f.size+' 사이즈',...added(f)].filter(Boolean).join(', ')||'추가 없음'} (${c}번 주문)</small>`)}</li>`}).join('')}</ol>${btn('phone','번호 다시 누르기','wide')}</div>`;
+  if(S.view==='top5')return `<div class="bd"><h2>자주 마신 음료예요</h2><p>누르면 바로 담겨요.</p><ol class="top5">${TOP5.map(([i,t,sel,c],k)=>{const f={...DEF,...sel};return `<li>${btn('mine:'+k,`${pic([t,0,MENU_B[i][2]])}<span>${t} ${MENU_B[i][0]} ${won(MENU_B[i][1][t]+extra(f))}<small>${[f.size==='M'?'':f.size+' 사이즈',...added(f)].filter(Boolean).join(', ')||'추가 없음'} (${c}번 주문)</small></span>`)}</li>`}).join('')}</ol>${btn('phone','번호 다시 누르기','wide')}</div>`;
   if(S.view==='menu')return `<div class="bd"><h2>커피</h2><div class="g2">${a
     ?MENU_A.map((m,i)=>btn('item:'+i,`${pic(m)}${m[0]}<small>${won(m[1])}</small>`)).join('')
     :MENU_B.map((m,i)=>btn('item:'+i,`${pic(m)}${m[0]}<small>${won(Math.min(m[1].ICE,m[1].HOT))}${m[1].ICE===m[1].HOT?'':'부터'}</small>`)).join('')}</div></div>`;
